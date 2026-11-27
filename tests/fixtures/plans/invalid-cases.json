@@ -1,0 +1,24 @@
+{
+  "invalidJson": "{not-json",
+  "missingTargets": {
+    "source_group": "group_000207",
+    "category": "漏油",
+    "subject": { "kind": "工业设备", "attributes": [] },
+    "preserves": []
+  },
+  "duplicateInstructions": {
+    "source_group": "group_000207",
+    "category": "漏油",
+    "subject": { "kind": "工业设备", "attributes": [] },
+    "preserves": [],
+    "targets": [
+      {
+        "target_description": "同一位置",
+        "variants": [
+          { "variation": "变化一", "instruction": "完全相同的提示词" },
+          { "variation": "变化二", "instruction": "完全相同的提示词" }
+        ]
+      }
+    ]
+  }
+}

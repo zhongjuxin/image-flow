@@ -1,0 +1,51 @@
+[
+  {
+    "source_group": "group_000207",
+    "category": "漏油",
+    "subject": { "kind": "工业设备", "attributes": ["观察窗"] },
+    "preserves": ["主体结构"],
+    "targets": [
+      {
+        "target_id": "ignored-a",
+        "target_description": "中央观察窗",
+        "variants": [
+          { "variant_id": "ignored-v", "variation": "少量渗油", "instruction": "在中央观察窗边缘生成少量渗油，保持其他结构不变" }
+        ]
+      }
+    ]
+  },
+  {
+    "source_group": "group_000207",
+    "category": "漏油",
+    "subject": { "kind": "工业设备", "attributes": [] },
+    "preserves": [],
+    "targets": [
+      {
+        "target_description": "中央观察窗",
+        "variants": [
+          { "variation": "少量渗油", "instruction": "在中央观察窗边缘生成少量渗油" },
+          { "variation": "油污扩大", "instruction": "扩大中央观察窗下方油污范围" },
+          { "variation": "向下流淌", "instruction": "让中央观察窗下方向下流淌油迹" }
+        ]
+      },
+      {
+        "target_description": "左侧接头",
+        "variants": [
+          { "variation": "接头渗油", "instruction": "在左侧油管接头生成轻微渗油" }
+        ]
+      }
+    ]
+  },
+  {
+    "source_group": "group_000207",
+    "category": "漏油",
+    "subject": { "kind": "工业设备", "attributes": [] },
+    "preserves": [],
+    "targets": [
+      { "target_description": "位置一", "variants": [{ "variation": "程度一", "instruction": "编辑位置一形成轻微油迹" }] },
+      { "target_description": "位置二", "variants": [{ "variation": "程度一", "instruction": "编辑位置二形成轻微油迹" }, { "variation": "程度二", "instruction": "编辑位置二形成扩散油迹" }] },
+      { "target_description": "位置三", "variants": [{ "variation": "形态一", "instruction": "编辑位置三形成滴落油迹" }] },
+      { "target_description": "位置四", "variants": [{ "variation": "程度一", "instruction": "编辑位置四形成局部油迹" }, { "variation": "程度二", "instruction": "编辑位置四形成沿表面流淌的油迹" }] }
+    ]
+  }
+]

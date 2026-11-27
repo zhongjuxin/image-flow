@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="470" viewBox="0 0 1280 470" role="img" aria-labelledby="title desc">
+  <title id="title">批次生命周期</title>
+  <desc id="desc">运行中的批次可以完成、带跳过完成、停止、失败或恢复。status 只读本地状态。</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker></defs>
+  <rect width="1280" height="470" rx="24" fill="#f8fafc"/>
+  <text x="48" y="56" font-family="Microsoft YaHei, sans-serif" font-size="28" font-weight="700" fill="#0f172a">批次生命周期与恢复出口</text>
+  <text x="48" y="88" font-family="Microsoft YaHei, sans-serif" font-size="16" fill="#64748b">执行完成不等待人工复核；停止和失败都保留恢复状态</text>
+  <g font-family="Microsoft YaHei, sans-serif" text-anchor="middle">
+    <rect x="65" y="150" width="205" height="86" rx="18" fill="#e0f2fe" stroke="#38bdf8"/><text x="167" y="187" font-size="23" font-weight="700" fill="#0c4a6e">running</text><text x="167" y="215" font-size="14" fill="#475569">后台 Worker 执行中</text>
+    <rect x="445" y="150" width="205" height="86" rx="18" fill="#f1f5f9" stroke="#94a3b8"/><text x="547" y="187" font-size="23" font-weight="700" fill="#334155">stopped</text><text x="547" y="215" font-size="14" fill="#475569">在途请求已收尾</text>
+    <rect x="835" y="105" width="230" height="78" rx="18" fill="#dcfce7" stroke="#4ade80"/><text x="950" y="140" font-size="22" font-weight="700" fill="#166534">completed</text><text x="950" y="165" font-size="14" fill="#475569">无技术跳过</text>
+    <rect x="835" y="213" width="230" height="78" rx="18" fill="#fef3c7" stroke="#fbbf24"/><text x="950" y="248" font-size="20" font-weight="700" fill="#92400e">completed_with_skips</text><text x="950" y="273" font-size="14" fill="#475569">跳过项有技术记录</text>
+    <rect x="835" y="335" width="230" height="78" rx="18" fill="#ffe4e6" stroke="#fb7185"/><text x="950" y="370" font-size="22" font-weight="700" fill="#9f1239">failed</text><text x="950" y="395" font-size="14" fill="#475569">本地致命故障，等待修复</text>
+    <rect x="65" y="315" width="205" height="80" rx="18" fill="#ede9fe" stroke="#a78bfa"/><text x="167" y="350" font-size="21" font-weight="700" fill="#5b21b6">status</text><text x="167" y="377" font-size="14" fill="#475569">只读 SQLite，不调用模型</text>
+  </g>
+  <g fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)">
+    <line x1="270" y1="170" x2="433" y2="170"/>
+    <path d="M 650 174 C 735 174, 745 144, 823 144"/>
+    <path d="M 650 205 C 735 205, 745 252, 823 252"/>
+    <path d="M 650 224 C 730 260, 745 360, 823 368"/>
+    <path d="M 445 150 C 370 105, 280 105, 205 142"/>
+    <path d="M 900 335 C 790 75, 380 65, 205 142"/>
+  </g>
+  <g font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#64748b"><text x="320" y="158">stop</text><text x="716" y="126">全部完成</text><text x="716" y="238">存在跳过</text><text x="702" y="320">本地故障</text><text x="282" y="103">resume</text><text x="580" y="73">修复后 resume</text></g>
+</svg>

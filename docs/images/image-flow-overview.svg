@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="390" viewBox="0 0 1280 390" role="img" aria-labelledby="title desc">
+  <title id="title">Image Flow 端到端业务流程</title>
+  <desc id="desc">人工分图，AI 规划，批量生图，下载校验，AI 审查，人工自由复核。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.09"/></filter>
+  </defs>
+  <rect width="1280" height="390" rx="24" fill="#f8fafc"/>
+  <text x="48" y="58" font-family="Microsoft YaHei, sans-serif" font-size="28" font-weight="700" fill="#0f172a">从人工分图到可自由复核的结果目录</text>
+  <text x="48" y="91" font-family="Microsoft YaHei, sans-serif" font-size="16" fill="#64748b">Agent 只控制批次，后台程序自动完成逐候选执行</text>
+
+  <g filter="url(#shadow)" font-family="Microsoft YaHei, sans-serif" text-anchor="middle">
+    <g><rect x="40" y="130" width="160" height="150" rx="18" fill="#e0f2fe" stroke="#38bdf8"/><circle cx="120" cy="166" r="20" fill="#0284c7"/><text x="120" y="173" font-size="18" fill="white">1</text><text x="120" y="215" font-size="21" font-weight="700" fill="#0c4a6e">人工分图</text><text x="120" y="245" font-size="14" fill="#475569">整理情况目录</text><text x="120" y="265" font-size="14" fill="#475569">和 PNG 文件名</text></g>
+    <g><rect x="245" y="130" width="160" height="150" rx="18" fill="#ede9fe" stroke="#a78bfa"/><circle cx="325" cy="166" r="20" fill="#7c3aed"/><text x="325" y="173" font-size="18" fill="white">2</text><text x="325" y="215" font-size="21" font-weight="700" fill="#5b21b6">AI 看图规划</text><text x="325" y="245" font-size="14" fill="#475569">一张原图一次规划</text><text x="325" y="265" font-size="14" fill="#475569">自主 target / v</text></g>
+    <g><rect x="450" y="130" width="160" height="150" rx="18" fill="#fef3c7" stroke="#fbbf24"/><circle cx="530" cy="166" r="20" fill="#d97706"/><text x="530" y="173" font-size="18" fill="white">3</text><text x="530" y="215" font-size="21" font-weight="700" fill="#92400e">批量生图</text><text x="530" y="245" font-size="14" fill="#475569">薄适配器直接调用</text><text x="530" y="265" font-size="14" fill="#475569">Images API</text></g>
+    <g><rect x="655" y="130" width="160" height="150" rx="18" fill="#dcfce7" stroke="#4ade80"/><circle cx="735" cy="166" r="20" fill="#16a34a"/><text x="735" y="173" font-size="18" fill="white">4</text><text x="735" y="215" font-size="21" font-weight="700" fill="#166534">下载并校验</text><text x="735" y="245" font-size="14" fill="#475569">PNG 结构、大小</text><text x="735" y="265" font-size="14" fill="#475569">SHA-256 哈希</text></g>
+    <g><rect x="860" y="130" width="160" height="150" rx="18" fill="#ffe4e6" stroke="#fb7185"/><circle cx="940" cy="166" r="20" fill="#e11d48"/><text x="940" y="173" font-size="18" fill="white">5</text><text x="940" y="215" font-size="21" font-weight="700" fill="#9f1239">AI 分组审查</text><text x="940" y="245" font-size="14" fill="#475569">同一原图、target</text><text x="940" y="265" font-size="14" fill="#475569">逐候选给结论</text></g>
+    <g><rect x="1065" y="130" width="160" height="150" rx="18" fill="#e2e8f0" stroke="#94a3b8"/><circle cx="1145" cy="166" r="20" fill="#475569"/><text x="1145" y="173" font-size="18" fill="white">6</text><text x="1145" y="215" font-size="21" font-weight="700" fill="#334155">人工自由复核</text><text x="1145" y="245" font-size="14" fill="#475569">直接查看、移动图片</text><text x="1145" y="265" font-size="14" fill="#475569">无需系统确认</text></g>
+  </g>
+  <g stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"><line x1="204" y1="205" x2="235" y2="205"/><line x1="409" y1="205" x2="440" y2="205"/><line x1="614" y1="205" x2="645" y2="205"/><line x1="819" y1="205" x2="850" y2="205"/><line x1="1024" y1="205" x2="1055" y2="205"/></g>
+  <rect x="40" y="316" width="1185" height="44" rx="12" fill="#eef2ff"/>
+  <text x="632" y="344" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#4338ca">规划与审查均不依赖 Agent 聊天历史；成功结果先进入内部临时区，校验后再发布</text>
+</svg>

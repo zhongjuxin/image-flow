@@ -1,0 +1,6 @@
+{
+  "name": "image-flow",
+  "version": "0.1.0",
+  "description": "Batch-local PNG image generation, review and classification over MCP stdio.",
+  "mcpServers": "./.mcp.json"
+}

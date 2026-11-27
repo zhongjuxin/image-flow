@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0",
+  "provider": {
+    "mode": "https",
+    "baseUrl": "https://api.zhongjx.xyz/v1",
+    "allowedHosts": ["api.zhongjx.xyz"],
+    "downloadAllowedHosts": ["api.zhongjx.xyz"],
+    "imageModel": "gpt-image-2.5-sunburst",
+    "visionModel": "gpt-6.1-sol"
+  },
+  "reviewProvider": {
+    "apiFormat": "anthropic-messages",
+    "baseUrl": "https://api.deepseek.com/anthropic",
+    "allowedHosts": ["api.deepseek.com"],
+    "model": "deepseek-flash"
+  },
+  "planning": {
+    "imageDetail": "high",
+    "maxRetries": 5,
+    "temperature": 0,
+    "concurrency": 4,
+    "maxTokens": 16384,
+    "maxTargetsPerSource": 5,
+    "maxVariantsPerTarget": 10,
+    "requestTimeoutMs": 120000
+  },
+  "generation": {
+    "size": "auto",
+    "quality": "auto",
+    "outputFormat": "png",
+    "moderation": "auto",
+    "maxRetries": 5,
+    "retryUnknown": true,
+    "concurrency": 0,
+    "requestTimeoutMs": 300000,
+    "downloadRetries": 5,
+    "downloadTimeoutMs": 300000
+  },
+  "review": {
+    "imageDetail": "auto",
+    "groupBy": "target",
+    "temperature": 0,
+    "concurrency": 0,
+    "maxConsecutiveTechnicalFailures": 3,
+    "maxTokens": 4096,
+    "requestTimeoutMs": 120000
+  },
+  "transport": {
+    "maxRedirects": 3,
+    "maxVisionResponseBytes": 1048576,
+    "maxImageResponseBytes": 15728640,
+    "maxImageBytes": 10485760,
+    "maxImagePixels": 25000000
+  },
+  "runtime": {
+    "runtimeDir": "G:\\image-flow\\生图记录\\batches",
+    "cleanupTemporaryImagesOnSuccess": true,
+    "workerHeartbeatMs": 5000,
+    "workerLeaseMs": 30000
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "image-flow-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start:mcp": "node src/mcp-server.mjs",
+    "test": "node --test",
+    "validate": "node scripts/validate-project.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  }
+}

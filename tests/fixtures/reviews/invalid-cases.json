@@ -1,0 +1,8 @@
+{
+  "invalidJson": "{bad-json",
+  "wrongReason": {
+    "results": [
+      { "output_name": "group_000207_漏油_target01_v01.png", "verdict": "pass", "reason_code": "ARTIFACTS" }
+    ]
+  }
+}

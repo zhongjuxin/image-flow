@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "image-flow": {
+      "type": "stdio",
+      "enabled": true,
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/src/mcp-server.mjs"
+      ]
+    }
+  }
+}

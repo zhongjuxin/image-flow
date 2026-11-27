@@ -1,0 +1,26 @@
+# 依赖
+node_modules/
+
+# 本地运行记录、批次状态和日志
+runtime/
+batches/
+生图记录/
+启动日志/
+test-tmp/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+
+# 本地配置与凭据
+config/local.json
+.env
+.env.*
+*.dpapi.json
+凭据/
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
