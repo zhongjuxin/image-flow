@@ -1,12 +1,12 @@
 # ZCode 宿主与真实运行验收记录
 
-状态：**尚未开始人工验收**。本文是验收清单，不是通过证明。
+状态：**历史验收清单**。第一轮真实验收已完成，第二轮、第三轮真实批次结果见 [README §10](../../README.md)；ZCode 图形界面与 Windows 重启验收仍未执行。本文保留当时的检查项和过程记录，不是当前状态的完整说明。
 
 ## A. 已完成的自动化前置条件
 
 - 插件清单、MCP 配置和锁定依赖已由 `scripts/validate-project.mjs` 校验。
 - 单元、离线集成、故障矩阵、Node 子进程及 MCP 内存传输测试：**133/133 通过，0 跳过**。默认测试并发下一个既有多批次停止用例超时；用 `node --test --test-concurrency=2` 降低测试盘 I/O 竞争后全量通过，该参数不改变插件真实运行并发。
-- 第三轮前新增 fake 覆盖：混合 PNG/JPEG 原图按实际 MIME 传输、结果仍为 PNG、源文件哈希变更阻断、方孔锁无目标不生图且恢复不重复、明确无缺陷与不可辨分流、错位说明落盘。未进行第三轮供应商实测。
+- 第三轮前新增 fake 覆盖：混合 PNG/JPEG 原图按实际 MIME 传输、结果仍为 PNG、源文件哈希变更阻断、方孔锁无目标不生图且恢复不重复、明确无缺陷与不可辨分流、错位说明落盘。第三轮真实批次已完成，结果见 [README §10](../../README.md)；本文件保留第三轮前的 fake 覆盖记录。
 - 九类规则、中文白名单、软超限完整执行、可辨性三态及两阶段 prepare/resume 已由 fake 自动化覆盖；这些结果不等同于真实缺陷质量。
 - `node scripts/validate-project.mjs` 通过；`npm audit --omit=dev --registry=https://registry.npmjs.org` 报告 0 个漏洞。
 - 多批次、独立 Worker、停止、崩溃恢复和控制父进程退出已用 fake 供应商验证。
@@ -88,16 +88,16 @@
 
 - D1 已完成：`batch-f024fc41-6066-406e-8c93-e1fa4d5c03d0`，9 类 × 3 张，共 27 张；27 次规划调用、27 planned、0 重试、0 跳过。
 - 共 94 个 target、188 个候选；上述 27 张采用原串行规划，耗时 1,759,349 ms（29 分 19.349 秒），无软超限警告。
-- 新增 4 路并行规划已通过 fake 验证：峰值、完成补位、停止/恢复不重复、失败隔离、重试连续和产物完整；尚未进行真实并行规划验收，需操作者另行明确授权。
+- 新增 4 路并行规划已通过 fake 验证：峰值、完成补位、停止/恢复不重复、失败隔离、重试连续和产物完整；4 路并行规划随后已在第二轮、第三轮真实批次中使用，结果见 [README §10](../../README.md)，本文件保留当时的 fake 验证记录。
 - 正确输出目录为 `G:\image-flow\Image生图数据\Image_data-origin-01`；`prompts.md` 与 `plan.jsonl` 已核对，中文正常、188 个输出名唯一。操作者手动改名后，`batch.json`、SQLite 与 `planning-summary.json` 已同步到该路径，27 次规划尝试及 188 个 pending 候选保持不变。
 - 批次状态、日志和内部 tmp 已复制到 `G:\image-flow\生图记录\batches\batch-f024fc41-6066-406e-8c93-e1fa4d5c03d0`，SQLite 中候选临时路径已同步到 G 盘且哈希匹配；经完整性验证后，C 盘原批次、启动日志和 fake 测试残留已删除。后续默认真实/fake运行时及启动日志均写入 `G:\image-flow\生图记录`。
 - D2 已执行但未通过：2 次生图完成，DeepSeek 审图调用 1 次并返回 `INVALID_RESPONSE`。两张图片已进入 `human_review/human_pass/螺栓松动`，其余 186 个候选仍 pending，批次回到 stopped。
-- 已确认 Anthropic 官方允许 `thinking` 内容块，解析器已改为忽略 thinking、仅提取最终 text，并增加不含密钥/图片的结构诊断信息；114 项自动化测试通过。真实失败响应未保存，具体原因仍需诊断确认。
+- 已确认 Anthropic 官方允许 `thinking` 内容块，解析器已改为忽略 thinking、仅提取最终 text，并增加不含密钥/图片的结构诊断信息；当时 114 项自动化测试通过（当前为 133 项）。真实失败响应未保存，具体原因仍需诊断确认。
 - `review-diagnostic` 首次执行时，DeepSeek 在 4096 token 内仅返回 `thinking` 并以 `max_tokens` 结束；固定 `thinking: {"type":"disabled"}` 后复验成功：HTTP 200、83 个输出 token，两个候选均为有效 `pass / MATCHES_INSTRUCTION`，无无效候选或警告。诊断不重新生图、不写 attempt、不移动图片或改变分类。
 - D3 已完成：188 个候选全部分类，累计 189 次生图 attempt（含 1 次重试）和 94 组审图，未触发连续失败熔断，无生图跳过。
 - 最终目录为 ai_pass 149 张、ai_fail 36 张、human_review/human_pass 3 张；3 张技术失败候选为两个首次 smoke 图片及 `group_000319_油漆剥落_target04_v01.png`。
 - 全量阶段耗时 1,271,841 ms（约 21 分 12 秒）；188 张发布 PNG 哈希全部匹配，内部临时目录已清理，执行摘要保存为 `execution-summary.json`。
 - AI 全审不等于人工验收，操作者将继续自行抽取部分 AI pass 检查并反馈；ZCode 实机与 Windows 重启验收仍未执行。
-- 根据操作者对当前批次的完整复核，后续规则已调整为仅明显严重错误直接 ai_fail，轻微、无变化或模型拿不准的情况进入人工复核；`DEFECT_TOO_SUBTLE`、`INSTRUCTION_NOT_EXECUTED` 和 `BORDERLINE` 均可作为 uncertain 原因。新分流及分类别 `_ai-review.md` 仅用于后续批次，当前 188 张保持原分类且不补文档。
+- 根据操作者对当前批次的完整复核，后续规则已调整为仅明显严重错误直接 ai_fail，轻微、无变化或模型拿不准的情况进入人工复核；`DEFECT_TOO_SUBTLE`、`INSTRUCTION_NOT_EXECUTED` 和 `BORDERLINE` 均可作为 uncertain 原因。新分流及分类别 `_ai-review.md` 从第二轮起使用；第一轮 188 张保持原分类且未补文档。
 
 任一类别未通过时，修规则并重新验收；全部通过前不标记最终版完成。完整真实原图集不属于本次小样授权，仍需另行明确指令。
