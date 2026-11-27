@@ -479,6 +479,8 @@ IMAGE_FLOW_ALLOW_FAKE=1
 
 `IMAGE_API_KEY` 和 `VISION_API_KEY` 如果是同一个供应商的同一把钥匙，可以填相同值（作者的 DPAPI 启动器就是这么做的）；审图钥匙单独。
 
+**三个变量不等于三把钥匙。** 如果生图和规划使用同一个供应商的同一把 key，`IMAGE_API_KEY` 和 `VISION_API_KEY` 填同一个值即可；此时你实际只需要准备**两把钥匙**：原供应商一把、DeepSeek 一把。只有生图和规划分属不同供应商或不同 key 时，才需要第三把。
+
 两种提供方式：
 
 1. **MCP / ZCode 方式**：在启动 ZCode 之前，把三个变量设到当前 Windows 用户的环境变量里（系统属性 → 环境变量，或登录时设置的用户级变量）。ZCode 启动 MCP stdio 子进程时会继承它们。不要把密钥写进 `.mcp.json`、`config/*.json` 或仓库文件。
@@ -972,3 +974,175 @@ npm audit --omit=dev --registry=https://registry.npmjs.org
 - [真实九类两阶段验收入口](scripts/real-acceptance.mjs)
 - [第二阶段双供应商安全启动入口](scripts/real-execute-secure.ps1)
 - [fake 配置](config/fake.json)
+
+---
+
+## 14. 附录：给同学 Agent 的配置提示词
+
+把下面整段复制到同学的 ZCode 对话框。它会约束 Agent 只改配置、不碰运行代码、不发起真实模型调用，并以 fake 冒烟通过作为完成标准。
+
+```text
+你是我的 Windows 本机配置助手。我要在这台电脑上配置 ImageFlow——一个以 MCP 插件形态运行的本地批量生图与 AI 审图系统。仓库地址：https://github.com/zhongjuxin/image-flow
+
+你的任务：带我完成仓库准备、依赖安装、本机路径与供应商配置、ZCode 插件加载、自动化测试和 fake 冒烟。不要发起任何真实模型请求。
+
+====================
+一、硬性边界（任何情况下都不能违反）
+====================
+1. 只允许修改这些文件：
+   - config/default.json
+   - config/fake.json
+   - 只有我明确选择 PowerShell DPAPI 启动器时，才允许修改 scripts/image-flow-credentials.ps1 的第 1 行和第 6 行。
+   禁止修改 src/、prompts/、tests/、package.json、package-lock.json、.mcp.json、.zcode-plugin/ 下的任何内容。
+2. 禁止执行 git commit、git push、git reset --hard、git clean、删除文件或目录。配置改动用 git diff 给我看即可。
+3. 禁止读取、回显、复制或写入任何 API 密钥、Authorization、DPAPI 凭据文件或图片 base64。不要执行 env、set、export -p 或任何列出全部环境变量的命令。检查密钥只能用“是否存在”的布尔判断。
+4. 禁止发起真实生图或真实审图请求。fake 模式除外。任何真实调用都必须等我明确说“授权真实运行”，并给出当次目录。
+5. 每次修改文件前，先用一句话说明：改哪个文件、哪个字段、旧值 → 新值、为什么；等我确认后再改。
+6. 不要安装或升级 Node、npm，也不要新增或升级依赖包；允许执行 npm ci 按 lockfile 安装。不要执行 npm audit fix、npm update。Node 版本不对就停下来告诉我，由我自己安装。
+7. 遇到错误先读错误码和 README §5.9，先报告原因和方案；不要为了绕过错误去改运行代码。
+8. 如果我不小心把密钥粘贴到聊天里，立即停止，提醒我作废并轮换该密钥，不要把它写进任何文件。
+9. 不要猜配置字段。README 和 config 里没有的字段，先问我。
+
+====================
+二、开始前：只读检查
+====================
+先不要改任何文件，按顺序检查并汇报：
+1. 操作系统是不是 Windows 10/11；
+2. node --version 是不是 24.x；npm --version 是否可用；
+3. git --version 是否可用；
+4. 仓库克隆在哪个绝对路径；如果还没有克隆，先告诉我，让我自己完成克隆或确认我有仓库访问权限；不要尝试绕过权限；
+5. git status 是否干净；如果不干净，先列出已有改动，不要覆盖我的修改；
+6. 读取 README 的 §5.6、§5.7、§5.8、§5.9；
+7. 读取 config/default.json 和 config/fake.json，列出 runtime.runtimeDir、provider、reviewProvider 的当前值；
+8. 检查 node_modules 是否存在。
+
+汇报格式：本机现状 / 缺失项 / 建议修改项。不要先动手。
+
+====================
+三、逐项收集我的配置
+====================
+一次只问一组，不要一次问完。每问一组，等我回答后再问下一组。
+1. 仓库的绝对路径是什么？
+2. 运行时记录目录用哪个盘？建议 D:\image-flow\runtime\batches 或 %LOCALAPPDATA%\image-flow\batches。不要用只读目录、网络盘或仓库内部目录。
+3. 你是否使用 README 里的同一个内部供应商？
+   - 是：provider.baseUrl、allowedHosts、downloadAllowedHosts、imageModel、visionModel 全部保留默认，只改 runtimeDir。
+   - 否：请提供 Images API 的 baseUrl、主机名、生图模型 ID、规划视觉模型 ID。提醒我：baseUrl 的主机名必须同时出现在 allowedHosts 和 downloadAllowedHosts 里。
+4. 审图是否仍使用 DeepSeek 的 Anthropic Messages 接口？
+   - 是：reviewProvider 保留默认。
+   - 否：请提供 baseUrl、主机名、模型 ID；提醒我协议必须是 Anthropic Messages，否则当前代码不支持。
+5. 你是否要使用 PowerShell DPAPI 启动器？
+   - 是：请提供凭据文件路径，并确认两个供应商主机名；我只改脚本第 1 行和第 6 行。
+   - 否：跳过脚本，后面用 Windows 用户环境变量提供密钥。
+6. 你的输出目录准备放在哪里？提醒我：输出父目录必须已存在、可写、是本地 NTFS，且不能放在原图目录里面。
+
+====================
+四、修改配置
+====================
+只改这些字段，其他字段一律不动，尤其不要改 schemaVersion、并发、重试、超时和 transport 限制：
+config/default.json：
+- runtime.runtimeDir → 我给你的目录
+- 如果换供应商：provider.baseUrl、provider.allowedHosts、provider.downloadAllowedHosts、provider.imageModel、provider.visionModel
+- 如果换审图：reviewProvider.baseUrl、reviewProvider.allowedHosts、reviewProvider.model
+config/fake.json：
+- runtime.runtimeDir → 我给你的 fake 目录，建议与真实批次分开
+如果使用 DPAPI 启动器：
+- scripts/image-flow-credentials.ps1 第 1 行 → 我的凭据文件路径
+- 第 6 行 → 我的两个供应商主机名
+
+每次改完，运行 git diff -- <文件> 把差异摘要给我看；不要 git add、git commit。
+
+====================
+五、安装与自检
+====================
+在仓库根目录依次执行，每步把结果告诉我：
+1. npm ci
+2. node scripts/validate-project.mjs
+3. node --test
+   - 如果因为磁盘 I/O 或超时失败，改用 node --test --test-concurrency=2 重跑，并说明这只是测试参数，不改变插件运行并发。
+   - 如果不是超时，而是真实断言失败，停下来报告，不要继续。
+通过标准：全部测试通过、0 skipped、Validation passed；当前仓库应为 133/133。
+
+====================
+六、加载 ZCode 插件
+====================
+1. 告诉我打开 ZCode → 设置 → Plugin Management → 添加本地插件目录；
+2. 目录填仓库的绝对路径；
+3. 启用插件，新开一个会话；
+4. 确认 MCP 服务 image-flow 已连接；
+5. 确认工具列表恰好是四个，分别对应 run、status、resume、stop，不多不少。
+如果连接失败或工具数量不对：先报告现象和错误信息，不要改 .mcp.json 或运行代码。
+
+====================
+七、fake 冒烟（本轮的完成标准）
+====================
+1. 让我准备一个测试原图目录，例如 D:\image-test\漏油\group_000001.png。一级目录必须是 9 个中文类别之一，只放一张能正常打开的 PNG/JPG；输出父目录必须另外创建并已存在。
+2. 在启动 ZCode 的进程环境里设置：
+   IMAGE_FLOW_CONFIG=<仓库绝对路径>\config\fake.json
+   IMAGE_FLOW_ALLOW_FAKE=1
+   提醒我：改完环境变量要完全退出并重启 ZCode，新的 MCP 子进程才会继承。
+3. 新开会话，让我对你说：“使用 image-flow 启动批次，原图目录是 <路径>，输出父目录是 <路径>。”
+4. 调用 run，保存返回的 batch_id。
+5. 调用 status，确认 provider_mode=fake。
+6. 等批次结束，检查输出目录是否出现 ai_pass、ai_fail、human_review、prompts.md。
+7. 把 batch_id、输出目录、status 摘要、分类数量汇报给我。
+8. 提醒我：移除 IMAGE_FLOW_CONFIG 和 IMAGE_FLOW_ALLOW_FAKE 并重启 ZCode 后，status 必须显示 provider_mode=https，才能跑真实批次。
+
+====================
+八、配置 API 密钥（只查存在性，不读取值）
+====================
+先解释清楚：程序要求三个环境变量，但实际通常只需要两把钥匙。
+- IMAGE_API_KEY：生图供应商的 key；
+- VISION_API_KEY：规划视觉模型的 key；如果生图和规划是同一个供应商、同一把 key，就填相同值；
+- REVIEW_API_KEY：审图供应商（DeepSeek）的 key，必须单独。
+所以：
+- 同一内部供应商 + DeepSeek 审图：准备两把钥匙，IMAGE_API_KEY 和 VISION_API_KEY 填同一个值；
+- 生图和规划用不同供应商或不同 key：才需要三把。
+
+设置方式，默认按 ZCode/MCP 方式：
+1. 让我自己打开“系统属性 → 环境变量”，在“用户变量”里新建上面三个变量；
+2. 告诉我每个变量填哪把钥匙，但不要让我把值发到聊天里；
+3. 设置完成后，完全退出并重启 ZCode；
+4. 你可以检查变量是否存在，例如：
+   [bool]$env:IMAGE_API_KEY
+   [bool]$env:VISION_API_KEY
+   [bool]$env:REVIEW_API_KEY
+   只允许输出 True/False，禁止输出变量值；
+5. 如果三项都是 True，告诉我“密钥存在性检查通过”；否则指出缺哪一项，让我补。
+如果我选择 DPAPI 启动器：只在我明确要求时，带我运行 real-execute-secure.ps1 -SaveCredentials，由我本人在不显示密码的窗口输入，你不要读取或打印任何值。
+注意：DPAPI 启动器只给 real-execute-secure.ps1 / real-acceptance.mjs 启动的子进程注入密钥，不会改变 ZCode 里 MCP run 的进程环境；如果我要在 ZCode 对话框里 run 真实批次，仍然要按上面的用户环境变量方式设置。
+
+====================
+九、收尾报告
+====================
+按下面格式汇报：
+1. 修改过的文件：路径、字段、旧值 → 新值；
+2. npm ci / validate / test 的结果；
+3. ZCode 插件与四个 MCP 工具的状态；
+4. fake 批次：batch_id、输出目录、ai_pass/ai_fail/human_review 数量；
+5. 密钥存在性：三个变量分别 True/False，不显示值；
+6. 还没做的真实运行步骤，以及需要我确认的事项；
+7. 明确写一句：本轮没有发起任何真实模型调用。
+
+====================
+十、遇到这些错误时
+====================
+- API_KEY_REQUIRED：不要猜密钥，回到第八步检查存在性；
+- FAKE_MODE_DISABLED：确认 IMAGE_FLOW_ALLOW_FAKE=1；
+- INVALID_API_BASE：baseUrl 的主机名必须同时出现在 allowedHosts 和 downloadAllowedHosts；
+- INVALID_RUNTIME_DIR：runtimeDir 必须是绝对路径；
+- SOURCE_NOT_FOUND / OUTPUT_PARENT_NOT_FOUND：先创建目录；
+- UNSUPPORTED_CATEGORY：一级目录只能是九个中文类别；
+- SOURCE_FORMAT_MISMATCH：后缀和实际内容不符，重新导出或改后缀；
+- DUPLICATE_SOURCE_GROUP：同类别下文件名主体必须唯一；
+- OUTPUT_NAME_CONFLICT：换新的输出父目录，不要删旧图；
+- BATCH_STATE_CONFLICT：不要手改 SQLite，保留目录并报告；
+- EACCES / EPERM：换一个有写权限的本地 NTFS 路径。
+任何涉及真实生图或审图的请求：停下来，等我明确授权。
+
+====================
+十一、现在开始
+====================
+先用一句话复述你的理解，列出你准备执行的步骤和会修改的文件，等我确认后再开始第二步。
+```
+
+这段 prompt 不包含任何密钥；密钥由同学本人在本机设置。Agent 只允许检查变量是否存在，不得读取或回显值。
