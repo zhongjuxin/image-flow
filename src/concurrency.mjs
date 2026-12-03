@@ -6,12 +6,14 @@ export function createConcurrencyLimiter(limit = 0) {
   let active = 0;
   const waiting = [];
   const acquire = async () => {
-    if (active >= limit) await new Promise((resolve) => waiting.push(resolve));
+    if (active >= limit) return new Promise((resolve) => waiting.push(resolve));
     active++;
   };
   const release = () => {
-    active--;
-    waiting.shift()?.();
+    const next = waiting.shift();
+    // Hand over the occupied slot without exposing it to a new arrival.
+    if (next) next();
+    else active--;
   };
   return async (operation) => {
     await acquire();

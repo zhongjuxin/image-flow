@@ -21,6 +21,44 @@ test('concurrency limiter caps active operations and releases after errors', asy
   assert.equal(await limit(() => operation(16)), 16);
 });
 
+for (const capacity of [1, 8]) {
+  test(`a freed slot is handed to its waiter before a new arrival at capacity ${capacity}`, async () => {
+    const limit = createConcurrencyLimiter(capacity);
+    const ready = Promise.withResolvers();
+    const releaseFirst = Promise.withResolvers();
+    const releaseRest = Promise.withResolvers();
+    const newcomer = Promise.withResolvers();
+    const order = [];
+    let active = 0;
+    let peak = 0;
+    const enter = () => { peak = Math.max(peak, ++active); };
+    const hold = async (name) => {
+      order.push(name);
+      enter();
+      await releaseRest.promise;
+      active--;
+    };
+    const first = limit(async () => {
+      enter();
+      ready.resolve();
+      await releaseFirst.promise;
+      active--;
+      // The new task enters during the handoff, before the waiting task resumes.
+      queueMicrotask(() => queueMicrotask(() => newcomer.resolve(limit(() => hold('new')))));
+    });
+    const rest = Array.from({ length: capacity - 1 }, () => limit(() => hold('initial')));
+    await ready.promise;
+    const waiter = limit(() => hold('waiting'));
+    releaseFirst.resolve();
+    await first;
+    await new Promise((resolve) => setImmediate(resolve));
+    releaseRest.resolve();
+    await Promise.all([...rest, waiter, newcomer.promise]);
+    assert.equal(peak, capacity);
+    assert.deepEqual(order.slice(-2), ['waiting', 'new']);
+  });
+}
+
 test('zero preserves unlimited execution and invalid limits are rejected', async () => {
   const limit = createConcurrencyLimiter(0);
   let active = 0;

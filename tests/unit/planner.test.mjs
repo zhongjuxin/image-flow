@@ -33,6 +33,22 @@ test('buildPlanningMessages uses one high-detail source image and no chat histor
   assert.deepEqual(metadata.planning_limits, { maxTargetsPerSource: 5, maxVariantsPerTarget: 10, enforcement: 'soft' });
 });
 
+test('planning receives the square-lock visibility and variant rules', () => {
+  const messages = buildPlanningMessages({ systemPrompt: 'fixed-rules', source: { ...source, category: '方孔锁未锁紧' }, sourceBytes: makePng() });
+  const rule = JSON.parse(messages[1].content[0].text).category_rule;
+  assert.match(rule.applicableTargets.join('\n'), /看不清的锁不选/);
+  assert.match(rule.variationAxes.join('\n'), /占比小但.*仍可辨时，跳过微旋转变体/);
+  assert.match(rule.allowedChanges.join('\n'), /外圆盘、门板、门缝.*一律不动/);
+});
+
+test('planning receives the bolt structure and coupled displacement rules', () => {
+  const messages = buildPlanningMessages({ systemPrompt: 'fixed-rules', source: { ...source, category: '螺栓松动' }, sourceBytes: makePng() });
+  const rule = JSON.parse(messages[1].content[0].text).category_rule;
+  assert.match(rule.allowedChanges.join('\n'), /所有变体保留相同参照和编辑边界/);
+  assert.match(rule.variationAxes.join('\n'), /只改变沿原轴线的退出量；头下间隙和螺纹外露随退出量联动/);
+  assert.match(rule.avoid.join('\n'), /不得移动、改造或新增垫圈、安装孔、法兰、支架/);
+});
+
 test('planSource skips a source after six failed planning calls', async (t) => {
   const root = await useTempDir(t);
   const state = new BatchState(path.join(root, 'state.sqlite'));
